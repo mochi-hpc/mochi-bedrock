@@ -12,6 +12,7 @@ set (client-src-files
      Client.cpp
      ServiceHandle.cpp
      ServiceGroupHandle.cpp
+     ProviderCollection.cpp
      AsyncRequest.cpp)
 
 set (jx9-src-files

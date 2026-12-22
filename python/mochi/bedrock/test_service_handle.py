@@ -224,5 +224,25 @@ class TestServiceHandle(unittest.TestCase):
 
 
 
+    def test_snapshot_restore_provider(self):
+        self.sh.load_module("./libModuleA.so")
+        self.sh.add_provider({"name": "my_provider", "type": "module_a"})
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = os.path.join(tmp, "snap")
+            local = os.path.join(tmp, "local")
+            self.sh.snapshot_provider("my_provider", snap, {"x": 1})
+            with open(os.path.join(snap, "snapshot.json")) as f:
+                content = json.load(f)
+            self.assertEqual(content["name"], "my_provider")
+            self.assertEqual(content["options"], {"x": 1})
+            self.assertFalse(content["remove_source"])
+            self.sh.restore_provider("my_provider", snap, json.dumps({"new_root": local}))
+            self.assertTrue(os.path.exists(os.path.join(local, "restored.json")))
+            with self.assertRaises(mbc.ClientException):
+                self.sh.restore_provider("my_provider", os.path.join(tmp, "none"))
+            with self.assertRaises(mbc.ClientException):
+                self.sh.snapshot_provider("unknown_provider", snap)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -7,7 +7,7 @@ configure_file (InvalidConfigs.json InvalidConfigs.json COPYONLY)
 foreach (test-module-source ${test-module-sources})
     get_filename_component (name ${test-module-source} NAME_WE)
     add_library (${name} SHARED ${test-module-source})
-    target_link_libraries (${name} PUBLIC bedrock::module-api PRIVATE coverage_config)
+    target_link_libraries (${name} PUBLIC bedrock::module-api PRIVATE nlohmann_json::nlohmann_json coverage_config)
 endforeach ()
 
 foreach (test-source ${test-sources})
@@ -40,3 +40,8 @@ foreach (PYTHON_TEST_FILE ${PYTHON_TEST_FILES})
                   PYTHONPATH=${CMAKE_SOURCE_DIR}/python/:${CMAKE_BINARY_DIR}/python:$ENV{PYTHONPATH})
 endforeach()
 
+
+if (${ENABLE_FLOCK})
+    add_test (NAME TestSnapshotRestoreCLI
+              COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/SnapshotRestoreCLI.sh ${CMAKE_BINARY_DIR}/bin)
+endif ()

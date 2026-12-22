@@ -8,6 +8,7 @@
 #include "pybind11_json/pybind11_json.hpp"
 #include <bedrock/Server.hpp>
 #include <bedrock/Exception.hpp>
+#include "BedrockException.hpp"
 
 namespace py11 = pybind11;
 using namespace pybind11::literals;
@@ -27,7 +28,7 @@ typedef py11::capsule pyhg_addr_t;
 
 PYBIND11_MODULE(pybedrock_server, m) {
     m.doc() = "Bedrock server C++ extension";
-    py11::register_exception<Exception>(m, "Exception", PyExc_RuntimeError);
+    registerBedrockException(m);
 
     py11::class_<NamedDependency, std::shared_ptr<NamedDependency>> named_dep(m, "NamedDependency");
     named_dep

@@ -2,6 +2,9 @@ import unittest
 import pymargo.logging
 import mochi.bedrock.server as mbs
 import mochi.bedrock.spec as spec
+import tempfile
+import json
+import os.path
 
 
 class TestProviderManager(unittest.TestCase):
@@ -48,6 +51,34 @@ class TestProviderManager(unittest.TestCase):
             p = providers[1]
         with self.assertRaises(mbs.BedrockException):
             p = providers["bla"]
+
+    def test_snapshot_restore(self):
+        providers = self.server.providers
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = os.path.join(tmp, "snap")
+            local = os.path.join(tmp, "local")
+            providers.snapshot("my_provider_A", snap, {"x": 1}, remove_source=False)
+            with open(os.path.join(snap, "snapshot.json")) as f:
+                content = json.load(f)
+            self.assertEqual(content["name"], "my_provider_A")
+            self.assertEqual(content["options"], {"x": 1})
+            providers.restore("my_provider_A", snap, {"new_root": local})
+            with open(os.path.join(local, "restored.json")) as f:
+                content = json.load(f)
+            self.assertEqual(content["src_path"], snap)
+            with self.assertRaises(mbs.BedrockException):
+                providers.restore("my_provider_A", os.path.join(tmp, "none"))
+
+    def test_exception_type_with_client_module(self):
+        # Importing the client module must not change the type of the
+        # errors that the server module raises.
+        import mochi.bedrock.client as mbc
+        self.assertIs(mbs.BedrockException, mbc.ClientException)
+        with self.assertRaises(mbs.BedrockException):
+            self.server.providers["unknown"]
+        with self.assertRaises(mbc.ClientException):
+            self.server.providers["unknown"]
+        self.assertNotIn("unknown", self.server.providers)
 
     def test_provider_manager_config(self):
         config = self.server.providers.config

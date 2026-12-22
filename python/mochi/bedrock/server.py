@@ -20,7 +20,7 @@ from .spec import ProcSpec, MargoSpec, PoolSpec, XstreamSpec, ProviderSpec
 import json
 
 
-BedrockException = pybedrock_server.Exception
+from .exception import BedrockException
 
 
 class ConfigType:
@@ -237,7 +237,7 @@ class ProviderManager:
                 restore_config: str|dict = "{}"):
         if isinstance(restore_config, dict):
             restore_config = json.dumps(restore_config)
-        self._internal.restore_config(
+        self._internal.restore_provider(
                 provider, src_path, restore_config)
 
 

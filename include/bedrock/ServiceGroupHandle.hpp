@@ -10,6 +10,7 @@
 #include <bedrock/Exception.hpp>
 #include <bedrock/AsyncRequest.hpp>
 #include <bedrock/DependencyMap.hpp>
+#include <bedrock/ProviderCollection.hpp>
 
 #include <thallium.hpp>
 #include <nlohmann/json.hpp>
@@ -106,6 +107,23 @@ class ServiceGroupHandle {
      */
     void queryConfig(const std::string& script, std::string* result,
                      AsyncRequest* req = nullptr) const;
+
+    /**
+     * @brief Lists the providers of all the members of the group.
+     * This function sends one getConfig RPC to each member, concurrently.
+     * The rank of a provider is the index of its process in the group.
+     */
+    std::vector<ProviderInfo> providers() const;
+
+    /**
+     * @brief Returns the providers that match the filter.
+     */
+    ProviderCollection select(const ProviderFilter& filter) const;
+
+    /**
+     * @brief Returns the providers for which the predicate returns true.
+     */
+    ProviderCollection select(const std::function<bool(const ProviderInfo&)>& predicate) const;
 
     /**
      * @brief Checks if the ServiceGroupHandle instance is valid.

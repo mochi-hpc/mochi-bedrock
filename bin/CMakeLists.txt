@@ -13,3 +13,14 @@ target_include_directories (bedrock-shutdown PRIVATE ${TCLAP_INCLUDE_DIR})
 install (TARGETS bedrock DESTINATION bin)
 install (TARGETS bedrock-query DESTINATION bin)
 install (TARGETS bedrock-shutdown DESTINATION bin)
+
+add_executable (bedrock-snapshot ${CMAKE_CURRENT_SOURCE_DIR}/bedrock-snapshot.cpp)
+target_link_libraries (bedrock-snapshot bedrock-client)
+target_include_directories (bedrock-snapshot PRIVATE ${TCLAP_INCLUDE_DIR})
+
+add_executable (bedrock-restore ${CMAKE_CURRENT_SOURCE_DIR}/bedrock-restore.cpp)
+target_link_libraries (bedrock-restore bedrock-client)
+target_include_directories (bedrock-restore PRIVATE ${TCLAP_INCLUDE_DIR})
+
+install (TARGETS bedrock-snapshot DESTINATION bin)
+install (TARGETS bedrock-restore DESTINATION bin)
