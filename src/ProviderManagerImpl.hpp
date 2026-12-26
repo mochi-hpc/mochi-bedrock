@@ -51,6 +51,12 @@ class LocalProvider : public ProviderDependency {
     {
     }
 
+    ~LocalProvider() {
+        // Destroy the component while its dependencies still exist: they
+        // would otherwise be released first, as members of this class.
+        m_handle.reset();
+    }
+
     json makeConfig() const {
         ComponentPtr ptr  = getHandle<ComponentPtr>();
         auto c            = json::object();
@@ -119,6 +125,10 @@ class ProviderManagerImpl
     }
 
     ~ProviderManagerImpl() {
+        // A provider can only depend on providers created before it, so
+        // destroy them in reverse order of creation. This also covers handles
+        // to local providers, which do not keep their target alive.
+        while(!m_providers.empty()) m_providers.pop_back();
         spdlog::trace("ProviderManagerImpl destroyed");
     }
 

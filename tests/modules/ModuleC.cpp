@@ -1,5 +1,6 @@
 #include "Helpers.hpp"
 #include <nlohmann/json.hpp>
+#include <fstream>
 
 class ComponentC : public bedrock::AbstractComponent {
 
@@ -11,6 +12,16 @@ class ComponentC : public bedrock::AbstractComponent {
 
     ComponentC(const bedrock::ComponentArgs& args)
     : m_provider{std::make_unique<TestProvider>(args)} {}
+
+    // For the tests of the destruction order: if the configuration has a
+    // "destruction_log" file, append the provider's name to it.
+    ~ComponentC() {
+        auto config = json::parse(m_provider->config);
+        if(!config.contains("destruction_log")) return;
+        std::ofstream log{config["destruction_log"].get<std::string>(),
+                          std::ios::app};
+        log << m_provider->name << std::endl;
+    }
 
     void* getHandle() override {
         return static_cast<void*>(m_provider.get());
